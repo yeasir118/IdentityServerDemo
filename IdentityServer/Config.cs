@@ -1,4 +1,5 @@
-﻿using Duende.IdentityServer.Models;
+﻿using Duende.IdentityServer;
+using Duende.IdentityServer.Models;
 using Duende.IdentityServer.Test;
 
 namespace IdentityServer;
@@ -19,6 +20,31 @@ public class Config
                 AllowedScopes =
                 {
                     "movieAPI"
+                }
+            },
+
+            new Client
+            {
+                ClientId = "movie_mvc_client",
+                ClientName = "Movies MVC Web App",
+                AllowedGrantTypes = GrantTypes.Code,
+                AllowRememberConsent = false,
+                RedirectUris = new List<string>()
+                {
+                    "https://localhost:5002/signin-oidc"
+                },
+                PostLogoutRedirectUris = new List<string>()
+                {
+                    "https://localhost:5002/signout-callback-oidc"
+                },
+                ClientSecrets = new List<Secret>
+                {
+                    new Secret("secret".Sha256())
+                },
+                AllowedScopes = new List<string>
+                {
+                    IdentityServerConstants.StandardScopes.OpenId,
+                    IdentityServerConstants.StandardScopes.Profile
                 }
             }
         };
