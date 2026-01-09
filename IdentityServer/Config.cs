@@ -38,12 +38,9 @@ public class Config
     public static IEnumerable<IdentityResource> IdentityResources =>
         new IdentityResource[]
         {
-
+            new IdentityResources.OpenId(),
+            new IdentityResources.Profile()
         };
 
-    public static List<TestUser> TestUsers =>
-        new List<TestUser>
-        {
-
-        };
+    public static List<TestUser> TestUsers => IdentityServer.TestUsers.Users;
 }

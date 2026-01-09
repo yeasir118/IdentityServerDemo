@@ -7,7 +7,7 @@ using Duende.IdentityModel;
 using Duende.IdentityServer;
 using Duende.IdentityServer.Test;
 
-namespace IdentityServerHost;
+namespace IdentityServer;
 
 public static class TestUsers
 {

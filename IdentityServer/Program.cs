@@ -2,6 +2,9 @@ using IdentityServer;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Add Razor Pages
+builder.Services.AddRazorPages();
+
 builder.Services
     .AddIdentityServer()
     .AddInMemoryIdentityResources(Config.IdentityResources)
@@ -13,8 +16,18 @@ builder.Services
 
 var app = builder.Build();
 
+// Add static files middleware
+app.UseStaticFiles();
+
+// Add routing
+app.UseRouting();
+
 app.UseIdentityServer();
 
-app.MapGet("/", () => "Identity Server is running!");
+// Add authorization
+app.UseAuthorization();
+
+// Map Razor Pages
+app.MapRazorPages();
 
 app.Run();
