@@ -6,40 +6,19 @@ namespace Movies.Client.ApiServices;
 
 public class MovieApiService : IMovieApiService
 {
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public MovieApiService(IHttpClientFactory httpClientFactory)
+    {
+        _httpClientFactory = httpClientFactory;    
+    }
+
     public async Task<IEnumerable<Movie>> GetMovies()
     {
-        // 1. get token from identity server
-        // 2. send request with bearer token to the api
+        // WAY 1
 
-        var apiClientCredentials = new ClientCredentialsTokenRequest
-        {
-            Address = "https://localhost:5005/connect/token",
-
-            ClientId = "movieClient",
-            ClientSecret = "secret",
-
-            Scope = "movieAPI"
-        };
-
-        var client = new HttpClient();
-
-        var disco = await client.GetDiscoveryDocumentAsync("https://localhost:5005");
-        if (disco.IsError)
-        {
-            return null;
-        }
-
-        var tokenResponse = await client.RequestClientCredentialsTokenAsync(apiClientCredentials);
-        if (tokenResponse.IsError)
-        {
-            return null;
-        }
-
-        var apiClient = new HttpClient();
-
-        apiClient.SetBearerToken(tokenResponse.AccessToken);
-
-        var response = await apiClient.GetAsync("https://localhost:5001/api/movies");
+        var apiClient = _httpClientFactory.CreateClient("MovieAPIClient");
+        using var response = await apiClient.GetAsync("/api/movies");
         response.EnsureSuccessStatusCode();
 
         var content = await response.Content.ReadAsStringAsync();
@@ -49,6 +28,50 @@ public class MovieApiService : IMovieApiService
             PropertyNameCaseInsensitive = true
         }) ?? new List<Movie>();
         return movieList;
+
+        //// WAY 2
+
+        //// 1. get token from identity server
+        //// 2. send request with bearer token to the api
+
+        //var apiClientCredentials = new ClientCredentialsTokenRequest
+        //{
+        //    Address = "https://localhost:5005/connect/token",
+
+        //    ClientId = "movieClient",
+        //    ClientSecret = "secret",
+
+        //    Scope = "movieAPI"
+        //};
+
+        //var client = new HttpClient();
+
+        //var disco = await client.GetDiscoveryDocumentAsync("https://localhost:5005");
+        //if (disco.IsError)
+        //{
+        //    return null;
+        //}
+
+        //var tokenResponse = await client.RequestClientCredentialsTokenAsync(apiClientCredentials);
+        //if (tokenResponse.IsError)
+        //{
+        //    return null;
+        //}
+
+        //var apiClient = new HttpClient();
+
+        //apiClient.SetBearerToken(tokenResponse.AccessToken);
+
+        //var response = await apiClient.GetAsync("https://localhost:5001/api/movies");
+        //response.EnsureSuccessStatusCode();
+
+        //var content = await response.Content.ReadAsStringAsync();
+
+        //List<Movie> movieList = JsonSerializer.Deserialize<List<Movie>>(content, new JsonSerializerOptions
+        //{
+        //    PropertyNameCaseInsensitive = true
+        //}) ?? new List<Movie>();
+        //return movieList;
     }
 
     public Task<Movie> CreateMovie(Movie movie)
