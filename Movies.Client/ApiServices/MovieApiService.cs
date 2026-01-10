@@ -1,4 +1,6 @@
-﻿using Movies.Client.Models;
+﻿using Duende.IdentityModel.Client;
+using Movies.Client.Models;
+using System.Text.Json;
 
 namespace Movies.Client.ApiServices;
 
@@ -6,21 +8,47 @@ public class MovieApiService : IMovieApiService
 {
     public async Task<IEnumerable<Movie>> GetMovies()
     {
-        var movieList = new List<Movie>();
-        movieList.Add(
-                new Movie
-                {
-                    Id = 1,
-                    Genre = "Comics",
-                    Title = "asd",
-                    Rating = "9.2",
-                    ImageUrl = "images/src",
-                    ReleaseDate = DateTime.Now,
-                    Owner = "swn"
-                }
-            );
+        // 1. get token from identity server
+        // 2. send request with bearer token to the api
 
-        return await Task.FromResult(movieList);
+        var apiClientCredentials = new ClientCredentialsTokenRequest
+        {
+            Address = "https://localhost:5005/connect/token",
+
+            ClientId = "movieClient",
+            ClientSecret = "secret",
+
+            Scope = "movieAPI"
+        };
+
+        var client = new HttpClient();
+
+        var disco = await client.GetDiscoveryDocumentAsync("https://localhost:5005");
+        if (disco.IsError)
+        {
+            return null;
+        }
+
+        var tokenResponse = await client.RequestClientCredentialsTokenAsync(apiClientCredentials);
+        if (tokenResponse.IsError)
+        {
+            return null;
+        }
+
+        var apiClient = new HttpClient();
+
+        apiClient.SetBearerToken(tokenResponse.AccessToken);
+
+        var response = await apiClient.GetAsync("https://localhost:5001/api/movies");
+        response.EnsureSuccessStatusCode();
+
+        var content = await response.Content.ReadAsStringAsync();
+
+        List<Movie> movieList = JsonSerializer.Deserialize<List<Movie>>(content, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        }) ?? new List<Movie>();
+        return movieList;
     }
 
     public Task<Movie> CreateMovie(Movie movie)
@@ -33,9 +61,45 @@ public class MovieApiService : IMovieApiService
         throw new NotImplementedException();
     }
 
-    public Task<Movie> GetMovie(int id)
+    public async Task<Movie?> GetMovie(int id)
     {
-        throw new NotImplementedException();
+        var creds = new ClientCredentialsTokenRequest
+        {
+            Address = "https://localhost:5005/connect/token",
+
+            ClientId = "movieClient",
+            ClientSecret = "secret",
+
+            Scope = "movieAPI"
+        };
+
+        var client = new HttpClient();
+
+        var disco = await client.GetDiscoveryDocumentAsync("https://localhost:5005");
+        if (disco.IsError)
+        {
+            return null;
+        }
+
+        var tokenResponse = await client.RequestClientCredentialsTokenAsync(creds);
+        if (tokenResponse.IsError)
+        {
+            return null;
+        }
+
+        var apiClient = new HttpClient();
+        apiClient.SetBearerToken(tokenResponse.AccessToken);
+
+        var response = await apiClient.GetAsync($"https://localhost:5001/api/movies/{id}");
+        response.EnsureSuccessStatusCode();
+
+        var content = await response.Content.ReadAsStringAsync();
+        var movie = JsonSerializer.Deserialize<Movie>(content, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        });
+
+        return movie;
     }
 
 

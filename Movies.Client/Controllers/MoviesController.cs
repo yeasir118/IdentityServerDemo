@@ -34,9 +34,10 @@ public class MoviesController : Controller
     }
 
     // GET: Movies/Details/5
-    public async Task<IActionResult> Details(int? id)
+    public async Task<IActionResult> Details(int id = 99)
     {
-        return View();
+        var movie = await _movieApiService.GetMovie(id);
+        return View(movie);
 
         //if (id == null)
         //{
