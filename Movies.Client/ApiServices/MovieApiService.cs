@@ -1,4 +1,6 @@
 ﻿using Duende.IdentityModel.Client;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Movies.Client.Models;
 using System.Text.Json;
 
@@ -7,10 +9,12 @@ namespace Movies.Client.ApiServices;
 public class MovieApiService : IMovieApiService
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public MovieApiService(IHttpClientFactory httpClientFactory)
+    public MovieApiService(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor)
     {
-        _httpClientFactory = httpClientFactory;    
+        _httpClientFactory = httpClientFactory;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<IEnumerable<Movie>> GetMovies()
@@ -145,5 +149,37 @@ public class MovieApiService : IMovieApiService
         response.EnsureSuccessStatusCode();
 
         return movie;
+    }
+
+    public async Task<UserInfoViewModel> GetUserInfo()
+    {
+        var idpClient = _httpClientFactory.CreateClient("IDPClient");
+
+        var metaDataResponse = await idpClient.GetDiscoveryDocumentAsync();
+        if (metaDataResponse.IsError)
+        {
+            throw new HttpRequestException("Discovery Document missing.");
+        }
+
+        var accessToken = await _httpContextAccessor.HttpContext.GetTokenAsync(OpenIdConnectParameterNames.AccessToken);
+
+        var userInfoResponse = await idpClient.GetUserInfoAsync(new UserInfoRequest
+        {
+            Address = metaDataResponse.UserInfoEndpoint,
+            Token = accessToken
+        });
+        if (userInfoResponse.IsError)
+        {
+            throw new HttpRequestException("Error Fetching UserInfo.");
+        }
+
+        var userInfoDictionary = new Dictionary<string, string>();
+
+        foreach (var claim in userInfoResponse.Claims)
+        {
+            userInfoDictionary.Add(claim.Type, claim.Value);
+        }
+
+        return new UserInfoViewModel(userInfoDictionary);
     }
 }

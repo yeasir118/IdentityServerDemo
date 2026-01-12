@@ -44,7 +44,10 @@ public class Config
                 AllowedScopes = new List<string>
                 {
                     IdentityServerConstants.StandardScopes.OpenId,
-                    IdentityServerConstants.StandardScopes.Profile
+                    IdentityServerConstants.StandardScopes.Profile,
+                    IdentityServerConstants.StandardScopes.Address,
+                    IdentityServerConstants.StandardScopes.Email,
+                    "roles"
                 }
             }
         };
@@ -65,7 +68,13 @@ public class Config
         new IdentityResource[]
         {
             new IdentityResources.OpenId(),
-            new IdentityResources.Profile()
+            new IdentityResources.Profile(),
+            new IdentityResources.Address(),
+            new IdentityResources.Email(),
+            new IdentityResource(
+                "roles",
+                "Available Roles",
+                new List<string>() { "role" })
         };
 
     public static List<TestUser> TestUsers => IdentityServer.TestUsers.Users;
