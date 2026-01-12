@@ -51,7 +51,7 @@ builder.Services.AddHttpClient("IDPClient", client =>
     client.DefaultRequestHeaders.Add(HeaderNames.Accept, "application/json");
 });
 
-// client credentials provider
+// movie api client credentials provider
 builder.Services.AddSingleton(new ClientCredentialsTokenRequest
 {
     Address = "https://localhost:5005/connect/token",

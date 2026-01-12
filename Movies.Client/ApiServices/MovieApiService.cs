@@ -74,18 +74,29 @@ public class MovieApiService : IMovieApiService
         //return movieList;
     }
 
-    public Task<Movie> CreateMovie(Movie movie)
+    public async Task<Movie> CreateMovie(Movie movie)
     {
-        throw new NotImplementedException();
+        var apiClient = _httpClientFactory.CreateClient("MovieAPIClient");
+        using var response = await apiClient.PostAsJsonAsync("/api/movies", movie);
+        response.EnsureSuccessStatusCode();
+
+        return movie;
     }
 
-    public Task DeleteMovie(int id)
+    public async Task DeleteMovie(int id)
     {
-        throw new NotImplementedException();
+        var apiClient = _httpClientFactory.CreateClient("MovieAPIClient");
+        string requestUri = $"/api/movies/{id}";
+        using var response = await apiClient.DeleteAsync(requestUri);
+        response.EnsureSuccessStatusCode();
+
+        return;
     }
 
     public async Task<Movie?> GetMovie(int id)
     {
+        // WAY 2
+        // See this if the refactored code seems tough
         var creds = new ClientCredentialsTokenRequest
         {
             Address = "https://localhost:5005/connect/token",
@@ -126,8 +137,13 @@ public class MovieApiService : IMovieApiService
     }
 
 
-    public Task<Movie> UpdateMovie(Movie movie)
+    public async Task<Movie> UpdateMovie(Movie movie)
     {
-        throw new NotImplementedException();
+        var apiClient = _httpClientFactory.CreateClient("MovieAPIClient");
+        var requestUri = $"/api/movies/{movie.Id}";
+        using var response = await apiClient.PutAsJsonAsync(requestUri, movie);
+        response.EnsureSuccessStatusCode();
+
+        return movie;
     }
 }
