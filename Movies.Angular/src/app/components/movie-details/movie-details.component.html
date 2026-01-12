@@ -1,0 +1,43 @@
+<div class="container">
+  <header>
+    <h1>Movie Details</h1>
+    <div class="actions">
+      <button (click)="goBack()" class="btn btn-secondary">Back to List</button>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading">Loading movie details...</div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error && movie" class="movie-details">
+    <div class="detail-card">
+      <h2>{{ movie.title }}</h2>
+      <div class="detail-row">
+        <span class="label">Genre:</span>
+        <span class="value">{{ movie.genre }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Rating:</span>
+        <span class="value">{{ movie.rating }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Release Date:</span>
+        <span class="value">{{ movie.releaseDate | date: 'fullDate' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Owner:</span>
+        <span class="value">{{ movie.owner }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Image URL:</span>
+        <span class="value">{{ movie.imageUrl }}</span>
+      </div>
+
+      <div class="action-buttons">
+        <button (click)="editMovie()" class="btn btn-warning">Edit</button>
+        <button (click)="deleteMovie()" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

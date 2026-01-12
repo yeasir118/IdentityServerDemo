@@ -1,0 +1,20 @@
+<div class="container">
+  <header>
+    <h1>User Information (Admin Only)</h1>
+    <button (click)="goBack()" class="btn btn-back">Back to Movies</button>
+  </header>
+
+  <div *ngIf="loading" class="loading">Loading user information...</div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error && userInfo" class="user-info-card">
+    <h2>Claims from UserInfo Endpoint</h2>
+    <div class="claims-list">
+      <div *ngFor="let item of userInfo | keyvalue" class="claim-item">
+        <span class="claim-type">{{ item.key }}</span>
+        <span class="claim-value">{{ item.value }}</span>
+      </div>
+    </div>
+  </div>
+</div>

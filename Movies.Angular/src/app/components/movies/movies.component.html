@@ -1,0 +1,38 @@
+<div class="container">
+  <header>
+    <h1>Movies Application</h1>
+    <div class="user-info">
+      <span>Welcome, {{ authService.userName }}!</span>
+      <span class="role-badge">Role: {{ authService.userRole }}</span>
+      <button *ngIf="authService.isAdmin" (click)="viewUserInfo()" class="btn btn-admin">Admin: User Info</button>
+      <button (click)="logout()" class="btn btn-logout">Logout</button>
+    </div>
+  </header>
+
+  <div class="action-bar" *ngIf="!loading && !error">
+    <button (click)="createMovie()" class="btn btn-create">Create New Movie</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading movies...</div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error && movies.length > 0" class="movies-grid">
+    <div *ngFor="let movie of movies" class="movie-card">
+      <h3>{{ movie.title }}</h3>
+      <p><strong>Genre:</strong> {{ movie.genre }}</p>
+      <p><strong>Rating:</strong> {{ movie.rating }}</p>
+      <p><strong>Release Date:</strong> {{ movie.releaseDate | date }}</p>
+      <p><strong>Owner:</strong> {{ movie.owner }}</p>
+      <div class="movie-actions">
+        <button (click)="viewDetails(movie.id)" class="btn btn-sm btn-info">Details</button>
+        <button (click)="editMovie(movie.id)" class="btn btn-sm btn-warning">Edit</button>
+        <button (click)="deleteMovie(movie.id)" class="btn btn-sm btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !error && movies.length === 0" class="no-movies">
+    No movies found. (Array length: {{ movies.length }})
+  </div>
+</div>

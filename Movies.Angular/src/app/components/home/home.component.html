@@ -1,0 +1,35 @@
+<div class="home-container">
+  <div class="welcome-card">
+    <h1>Welcome to Movies Application</h1>
+    <p>This application demonstrates OpenID Connect Authorization Code flow with PKCE.</p>
+
+    <div class="info-section">
+      <h2>Features:</h2>
+      <ul>
+        <li>Secure authentication using IdentityServer</li>
+        <li>Authorization Code flow with PKCE (Proof Key for Code Exchange)</li>
+        <li>JWT Bearer token authentication</li>
+        <li>Role-based access control</li>
+        <li>RESTful API consumption</li>
+      </ul>
+    </div>
+
+    <div class="info-section">
+      <h2>Test Users:</h2>
+      <div class="users">
+        <div class="user">
+          <strong>Alice</strong> (User Role)
+          <br>Username: alice
+          <br>Password: alice
+        </div>
+        <div class="user">
+          <strong>Bob</strong> (Admin Role)
+          <br>Username: bob
+          <br>Password: bob
+        </div>
+      </div>
+    </div>
+
+    <button (click)="login()" class="btn btn-login">Login with IdentityServer</button>
+  </div>
+</div>

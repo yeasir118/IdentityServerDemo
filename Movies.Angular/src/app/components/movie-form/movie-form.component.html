@@ -1,0 +1,108 @@
+<div class="container">
+  <header>
+    <h1>{{ pageTitle }}</h1>
+  </header>
+
+  <div *ngIf="loading && isEditMode" class="loading">Loading movie...</div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading || !isEditMode" class="form-container">
+    <form (ngSubmit)="onSubmit()" #movieForm="ngForm">
+      <div class="form-group">
+        <label for="title">Title *</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          [(ngModel)]="movie.title"
+          required
+          class="form-control"
+          placeholder="Enter movie title"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="genre">Genre *</label>
+        <input
+          type="text"
+          id="genre"
+          name="genre"
+          [(ngModel)]="movie.genre"
+          required
+          class="form-control"
+          placeholder="e.g., Action, Drama, Comedy"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="rating">Rating *</label>
+        <input
+          type="text"
+          id="rating"
+          name="rating"
+          [(ngModel)]="movie.rating"
+          required
+          class="form-control"
+          placeholder="e.g., 8.5"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="releaseDate">Release Date *</label>
+        <input
+          type="date"
+          id="releaseDate"
+          name="releaseDate"
+          [ngModel]="movie.releaseDate | date:'yyyy-MM-dd'"
+          (ngModelChange)="movie.releaseDate = $event"
+          required
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="owner">Owner *</label>
+        <input
+          type="text"
+          id="owner"
+          name="owner"
+          [(ngModel)]="movie.owner"
+          required
+          class="form-control"
+          placeholder="Owner username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="imageUrl">Image URL *</label>
+        <input
+          type="text"
+          id="imageUrl"
+          name="imageUrl"
+          [(ngModel)]="movie.imageUrl"
+          required
+          class="form-control"
+          placeholder="https://example.com/image.jpg"
+        />
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          [disabled]="!movieForm.form.valid || loading"
+          class="btn btn-primary"
+        >
+          {{ loading ? 'Saving...' : (isEditMode ? 'Update Movie' : 'Create Movie') }}
+        </button>
+        <button
+          type="button"
+          (click)="cancel()"
+          class="btn btn-secondary"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

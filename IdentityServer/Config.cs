@@ -49,6 +49,37 @@ public class Config
                     IdentityServerConstants.StandardScopes.Email,
                     "roles"
                 }
+            },
+
+            new Client
+            {
+                ClientId = "movie_angular_client",
+                ClientName = "Movies Angular SPA",
+                AllowedGrantTypes = GrantTypes.Code,
+                RequirePkce = true,
+                RequireClientSecret = false,
+                AllowRememberConsent = false,
+                RedirectUris = new List<string>()
+                {
+                    "http://localhost:4200/callback"
+                },
+                PostLogoutRedirectUris = new List<string>()
+                {
+                    "http://localhost:4200"
+                },
+                AllowedCorsOrigins = new List<string>()
+                {
+                    "http://localhost:4200"
+                },
+                AllowedScopes = new List<string>
+                {
+                    IdentityServerConstants.StandardScopes.OpenId,
+                    IdentityServerConstants.StandardScopes.Profile,
+                    IdentityServerConstants.StandardScopes.Address,
+                    IdentityServerConstants.StandardScopes.Email,
+                    "roles",
+                    "movieAPI"
+                }
             }
         };
 
